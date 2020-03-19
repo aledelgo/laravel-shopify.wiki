@@ -1,0 +1,276 @@
+*Please refer to the [[Upgrading]] doc as well.*
+
+## 10.2.1
+
++ Adjusted exception handler to use `app.debug`.
+
+## 10.2.0
+
++ Basic Shopify API bumped to 6.0.0 to allow for async 
++ Fix for #336 Allow for bulk actions
++ Merged #330 to auto append "Job" to webhook job creation if missing
++ Merged #335 to allow for App Bridge version through
++ Fix for #337 to rely on debug value for throwing exception (previously environment was used)
+
+## 10.1.0
+
++ Adds support to redirect user to login page with nice exception message instead of a 500 error (#277)
+
+## 10.0.0
+
++ #328 for Laravel 6 support
++ #322 for removing partial flow (only full auth flow now)
++ #320 for specific exception messaging
++ Several changes to auth middleware to improve past issues
++ Fixes to charges/plans to ensure trial days are adjusted on reinstall during trial period
+
+## 9.2.0
+
++ Merged #318 For a new and improved app install page
++ Merged #310, #309 for specific cases on optional params and improvement to hmac checks
++ Merged #305 Security Fix for A4 IDOR Vulnerability
++ Merged #301 Refactors the functionality to get the flow type
+
+## 9.1.0
+
++ Merged #301 to better assist in cleaning up and determining the flow type (AuthShop Middleware)
++ Merged #299 to add support for SPA apps (AuthShop Middleware)
++ Merged #298 to assist in session clashes as well as sniff headers for the shop if applicable (AuthShop Middleware)
++ Added `shop_route` for Blade templates which extends `route`, this adds the shop to the URL automatically (see Usage)
++ Added `shop_url` for Blade templates which allows for use of custom URLs which will also append the shop to the URL automatically (see Usage)
+
+## 9.0.0
+
++ Adds #283 to introduce prefixable routes
++ Merges in #284 to assist with partial auth flow so merchant does not have to go through the full auth process when only the session expires
+
+## 8.0.0
+
++ Change from ESDK to AppBridge
+
+## 7.0.0
+
++ Upgrade in underlying API package (Basic-Shopify-API) to support versioned API calls
++ Upgrade in underlying API package (Basic-Shopify-API) to support per-user authentication
++ Support for per-user authentication added
++ `AuthShopHandler` was split into two to form `AuthShopHandler` to simple handle common authentication functions and `ShopSession` to handle storing and getting session values (domain, token, user, etc).
++ Middleware for `AuthShop` adjusted to handle per-user authentication case
++ Shop model now has a `session()` method which returns the session instance
+
+## 6.0.0
+
++ This release simply introduces a new major version bump to the underlying Shopify API library, Basic-Shopify-API. This package was bumped as well in case some of you are are handling errors with API calls through try/catch. The difference is, the underlying package now internally catches 4XX-500 errors for you and provides the error and messaging in the response object, so your catch block will not fire for these issues.
+
+## 5.3.0
+
++ Added ability to specify which queue channel each job (webhooks, scripttags, and after_authenticate) should use (with a default of null) (#177)
++ Cleaned up AuthShop middleware to check for any existence of the response being based upon Symfony response (in case someone is using a custom response)
+
+## 5.2.0
+
++ Merged #168 to make asset tags unique.
++ Fix pushed for #175 for edge-case of charge being re-accessed and attempting to save to database. `firstorNew` was changed to only scope to `shop_id` and `charge_id` instead of `shop_id`, `charge_id`, `type`, and `status` all in one.
+
+## 5.1.2
+
++ Merged #173 for #164 (Allow for JSON response).
+
+## 5.1.1
+
++ Support for additional cases in issue #164, now checks for AJAX and JSON.
+
+## 5.1.0
+
++ Fix to support for AJAX requests to not modify header information (issue #164)
++ New service (WebhookManager) now houses logic for webhook creation, deletion, recreation, existance checks and more
++ WebhookInstallerJob now uses WebhookManager directly
+
+## 5.0.1
+
++ Fix to handle redirect responses on middleware for authshop, this caused an issue with issuing headers.
++ `manual_migrations` config option added allowing you to publish migrations to your app's migration folder before running migrations (by default its automatic).
+
+## 5.0.0
+
+*Possible breaking changes if you've extended the package*
+
++ All code has been refactored to make use of Laravel more "properly"
++ Code moved to use Facades
++ Tests re-wrote to use Facades and factories
++ Services created to aide in re-use (BillingPlan, UsageCharge, AuthShopHandler)
++ Controller code thinned out to interact with services and provide responses
++ Request validators added (AuthShop, StoreUsageCharge)
+
+Internally (missing some information):
++ Error view/pages removed, redirects and exceptions take its place since Shopify now does not support it
++ Services/BillingPlan, `getConfirmationUrl()` is now `confirmationUrl()`
++ Services/BillingPlan, `getChargeParams()` is now `chargeParams()`
++ Services/BillingPlan, now has `save()` method
++ Controllers/BillingController, logic moved to Services/BillingPlan
++ `Facades/ShopifyApp::shop()` now accepts a shopify domain param
++ Controllers/AuthController, moved all logic to `Services/AuthShopHandler` and `Requests/AuthShop` (including dispatch of jobs)
++ Controllers/Webhook, no longer checks if job exists, will now just throw error.
+
+## 4.2.1
+
++ Merged PR #140 to allow for any shop object to use the jobs
+
+## 4.2.0
+
++ Moved Shop model logic into a trait (issue #137). The base shop model now uses a trait from Traits/ShopModelTrait
++ ShopObserver was changed to accept any object due to the above change as well
+
+## 4.1.0
+
++ Through BasicShopifyAPI library, added abilities to handle built-in rate limiting. See [usage](https://github.com/ohmybrew/laravel-shopify/wiki/Usage#rate-limiting) for more information.
+
+## 4.0.6
+
++ Fixed `charge_id` casting to string
++ Merged #129 to solve #128
+
+## 4.0.5
+
++ Fixed issue #122 where plan_id was not being cleared on uninstall of app (through the AppUninstalledJob), which caused re-installs to not show the billing screen.
+
+## 4.0.4
+
++ Patch for #115 to allow for string or int of Shopify charge ID.
++ Merged PR #119 to fix POST requests to proxy apps
+
+## 4.0.3
+
++ Fix for charge_id returning from Shopify being cast as a string, #115
+
+## 4.0.2
+
++ Ability for multiple after-authenticate jobs, #106
+
+## 4.0.1
+
++ Fix for #105 where extended Shop Model does not use observer class
+
+## 4.0.0
+*Breaking release*
+
++ Ability for multi-plan billing and usage charhes built-in
++ Plans are now stored in database (new `plans` table)
++ New `freemium` flag on `shops` table allowing a shop to use the app for "free"
++ New `plan_id` added to `shops` and `charges` tables so a charge and shop can be tied to a plan
++ Config entries modified for `config/shopify-app.php` to support new billing features
++ Charge creation on `BillingController` moved to `firstOrNew` instead of a new instance directly, solving #94
++ Default view added for declined charges or issues with charges, solving #96
++ Addition of `usageCharge` route on `BillingController` to automatically handle creation of usgae charges on a recurring charge, given values passed by get/post
++ `BillingPlan` modified to work with multiple plans
++ Added ability to define a default plan on install
+
+## 3.2.0
+
++ Added ability for namespacing apps as per issue #91, multiple apps can now be installed for the same database
++ Migration was added to support namespacing, `namespace` is added to shops table
++ Observer (global) added to shop model to support namespacing so all new shops created automatically get assigned a namespace
++ Scope (global) added to the shop model to support namespacing so all calls on the model append a `where namespace = ?`
+
+## 3.1.1
+
++ Removing `shopify_token` on app uninstall to fix issue #90
+
+## 3.1.0
+
++ Ability to retrieve charge data from Shopify for a charge via `$charge->retrieve()` for single/recurring/credit type charges
++ Set previous charge to cancelled on new charge #79
++ Auto discovery support for provider and facade #81
++ Tracking previous request URL to prevent always redirecting to home app route for every auth #85
++ Full page redirect for auth now uses non-escaped Blade variables to prevent double encoding
+
+## 3.0.2
+
++ Merged PR #75 by @paulcanning to force auth redirect URLs to be secure for issue #68
++ Fix for issue #65 where `charge_id` was `int` and needed to be `bigint`
++ Fix for issue #60 where Laravel defaults to 120 minute cookie expire, is now set to expire on browser close
+
+## 3.0.1
+
++ Added ability to use `ShopifyApp:shop` to fix issue #56
+
+## 3.0.0
+*Breaking release*
+
++ Focused release on tracking charges (for trial purposes mainly) for issues #25
++ `charge_id` is removed from the Shop table and instead, a `charges` tables is created which is a many-to-one relation to the shop
++ Charges can now be tracked to the shop, if a shop uninstalls during a trial period and attempts to reinstall, they will get adjusted dates
++ Soft deleting of shops and charges is now supported
++ New webhook (not enabled by default) is setup to support soft delete and the charges, as well as mark the current charge (if one) as cancelled
++ Several other improvements
+
+## 2.3.2
+
++ Added backport fix for issue #56 to allow for `ShopifyApp::shop` to be used in proxy requests.
+
+## 2.3.1
+
++ Modified `AuthShop` middleware to check for a missing shop access token, and redirect to auth process if missing. Fix for issue #29.
+
+## 2.3.0
+
++ Updates underlying Shopify API to allow for both REST and GraphQL calls (which is in BETA by Shopify) (ohmybrew/basic-shopify-api@1.x -> ohmybrew/basic-shopify-api@3.0.0)
++ No breaking changes should occur as the underlying library for the Shopify API remains the same
+
+## 2.2.0
+
++ Adds support for passing UsageCharge API details (capped_amount, terms) to the billing screen (issue #21)
+
+## v2.1.1
+
++ Solves edge cases for items like issue #18 where session authentication gets axed before the redirection, it is now moved to use HTTP params instead of session
+
+## v2.1.0
+
++ Added ability to disable ESDK (which is enabled by default) (see [configuration](https://github.com/ohmybrew/laravel-shopify/wiki/Installation#esdk--legacy) for disabling) (issue #16)
++ Automatic header handling for ESDK mode through the middleware
+
+## v2.0.1
+
++ Fix for issue #14 for webhook causing CSRF issue (moved route to API group)
++ Fix to allow for 5.6 of Laravel to be installed through Composer from pull #13 (@c4l3b)
+
+## v2.0.0
+
++ Added ability for billable applications through simple configuration
++ Apps can now easily charge either single or recurring applications charges
++ Updated tests to be cleaner by using new fixtures
++ StyleCI integrated to correct code styling
+
+## v1.3.1
+
++ Fix to use base64 encoding for checking webhook HMAC strings
+
+## v1.3.0
+
++ Added support for Laravel 5.5 release
+
+## v1.2.0
+
++ Added ability for a user-defined job to run after shop authentication
+
+## v1.1.0
+
++ Added support for application proxies via middleware
+
+## v1.0.0
+
++ All features implemented and tested for which includes:
+    - [x] Provide assistance in developing Shopify apps with Laravel
+    - [x] Integration with Shopify API
+    - [x] Authentication & installation for shops
+    - [x] Auto install app webhooks and scripttags thorugh background jobs
+    - [x] Provide basic ESDK views
+    - [x] Handles and processes incoming webhooks
+
+## v0.1.1
+
++ Fixed issue with build causing 500 error
+
+## v0.1.0
+
++ Initial working code release
